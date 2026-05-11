@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Hunger Hackers</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+  --primary:#ff9f1c;
+  --secondary:#2ec4b6;
+  --card:#131b34d9;
+  --text:#f4f7fb;
+  --muted:#b7bfd1;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family:'Poppins',sans-serif;
+  color:var(--text);
+  min-height:100vh;
+
+  background:
+  linear-gradient(rgba(5,10,25,.82), rgba(5,10,25,.90)),
+  url("https://images.unsplash.com/photo-1556911220-bff31c812dba?q=80&w=1600&auto=format&fit=crop")
+  center/cover fixed;
+}
+
+.container{
+  width:min(1200px,92%);
+  margin:auto;
+  padding:50px 0;
+}
+
+.hero{
+  text-align:center;
+}
+
+.hero h1{
+  font-size:3.5rem;
+  color:var(--primary);
+  margin-bottom:10px;
+}
+
+.hero p{
+  color:var(--muted);
+  max-width:800px;
+  margin:auto;
+  line-height:1.8;
+  margin-bottom:40px;
+}
+
+.panel{
+  max-width:550px;
+  margin:auto;
+
+  background:var(--card);
+
+  border-radius:30px;
+
+  padding:30px;
+
+  backdrop-filter:blur(15px);
+
+  box-shadow:0 20px 60px rgba(0,0,0,.4);
+}
+
+input{
+  width:100%;
+  padding:16px;
+  border:none;
+  border-radius:16px;
+  background:#1d2747;
+  color:white;
+  margin-top:15px;
+  font-size:1rem;
+}
+
+.mode-grid{
+  display:flex;
+  gap:12px;
+  margin-top:20px;
+}
+
+.mode{
+  flex:1;
+  text-align:center;
+  padding:14px;
+  border-radius:16px;
+  background:#1d2747;
+  cursor:pointer;
+  border:2px solid transparent;
+}
+
+.mode.active{
+  border-color:var(--primary);
+  background:#273462;
+}
+
+button{
+  width:100%;
+  margin-top:25px;
+  padding:16px;
+  border:none;
+  border-radius:18px;
+
+  background:
+  linear-gradient(90deg,var(--primary),#ffbf69);
+
+  color:#111;
+  font-size:1rem;
+  font-weight:700;
+  cursor:pointer;
+}
+
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.75);
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  padding:30px;
+
+  z-index:999;
+
+  backdrop-filter:blur(8px);
+}
+
+.modal-content{
+  width:min(1100px,95%);
+  max-height:90vh;
+  overflow-y:auto;
+
+  background:#11192fd9;
+
+  border-radius:30px;
+
+  padding:30px;
+}
+
+.hidden{
+  display:none;
+}
+
+.modal-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:25px;
+}
+
+.close-btn{
+  width:45px;
+  height:45px;
+  border:none;
+  border-radius:50%;
+  background:#202b4f;
+  color:white;
+  cursor:pointer;
+}
+
+.recipe-card{
+  background:#1a2342;
+  border-radius:24px;
+  padding:24px;
+  margin-bottom:22px;
+}
+
+.recipe-title h3{
+  color:var(--primary);
+}
+
+.badges{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:18px 0;
+}
+
+.badge{
+  background:#2a3768;
+  padding:8px 14px;
+  border-radius:999px;
+  font-size:.82rem;
+}
+
+.ingredients{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.ingredient{
+  background:#2d3a6f;
+  padding:8px 12px;
+  border-radius:12px;
+}
+
+.steps{
+  padding-left:20px;
+  line-height:1.9;
+  margin-top:15px;
+}
+
+.grocery-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  margin-top:20px;
+}
+
+.grocery-box{
+  background:#10182f;
+  padding:18px;
+  border-radius:18px;
+}
+
+.grocery-box h4{
+  color:var(--primary);
+  margin-bottom:10px;
+}
+
+.voice-controls{
+  display:flex;
+  gap:10px;
+  margin-top:20px;
+}
+
+.voice-btn{
+  flex:1;
+  padding:12px;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  font-weight:600;
+}
+
+.play-btn{
+  background:#2ec4b6;
+}
+
+.pause-btn{
+  background:#ffbf69;
+}
+
+.stop-btn{
+  background:#ff4d6d;
+  color:white;
+}
+
+.empty{
+  text-align:center;
+  padding:50px;
+  color:#bbb;
+}
+
+@media(max-width:900px){
+
+.grocery-grid{
+  grid-template-columns:1fr;
+}
+
+.voice-controls{
+  flex-direction:column;
+}
+
+.hero h1{
+  font-size:2.5rem;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="hero">
+
+<h1>🍳 Hunger Hackers</h1>
+
+<p>
+AI-powered intelligent recipe recommendation system
+with cooking modes, grocery planning,
+and voice cooking assistant.
+</p>
+
+</div>
+
+<div class="panel">
+
+<h2>Smart Meal Generator</h2>
+
+<input
+id="ingredients"
+placeholder="Try: egg, chicken, milk, salad bowl, pork"
+/>
+
+<div class="mode-grid">
+
+<div class="mode active" data-mode="lazy">
+😴 Lazy
+</div>
+
+<div class="mode" data-mode="normal">
+💪 Normal
+</div>
+
+<div class="mode" data-mode="effort">
+🧑‍🍳 Effort
+</div>
+
+</div>
+
+<button onclick="generateRecipes()">
+Generate Intelligent Recipes
+</button>
+
+</div>
+
+</div>
+
+<!-- MODAL -->
+
+<div id="resultsModal" class="modal hidden">
+
+<div class="modal-content">
+
+<div class="modal-header">
+
+<h2>🍽 Recommended Recipes</h2>
+
+<button class="close-btn" onclick="closeModal()">
+✕
+</button>
+
+</div>
+
+<div id="results"></div>
+
+</div>
+
+</div>
+
+<script>
+
+const recipes = [
+
+/* EGG */
+
+{
+name:"Scrambled Eggs",
+category:"egg",
+mode:"lazy",
+time:5,
+cost:2,
+difficulty:"Easy",
+ingredients:["egg","milk","butter"],
+mandatory:["Eggs","Milk","Butter"],
+basics:["Salt","Pepper","Oil"],
+steps:[
+"Whisk eggs.",
+"Heat butter.",
+"Cook eggs slowly.",
+"Serve hot."
+]
+},
+
+{
+name:"Egg Fried Rice",
+category:"egg",
+mode:"normal",
+time:18,
+cost:6,
+difficulty:"Medium",
+ingredients:["egg","rice","onion"],
+mandatory:["Eggs","Rice","Onion"],
+basics:["Salt","Pepper","Oil","Soy Sauce"],
+steps:[
+"Cook rice.",
+"Fry onion.",
+"Add eggs.",
+"Mix rice.",
+"Serve warm."
+]
+},
+
+{
+name:"Egg Benedict",
+category:"egg",
+mode:"effort",
+time:40,
+cost:15,
+difficulty:"Advanced",
+ingredients:["egg","bread","butter"],
+mandatory:["Eggs","Bread","Butter"],
+basics:["Salt","Pepper","Sauce"],
+steps:[
+"Toast bread.",
+"Poach eggs.",
+"Prepare sauce.",
+"Assemble carefully.",
+"Serve professionally."
+]
+},
+
+/* CHICKEN */
+
+{
+name:"Quick Chicken Wrap",
+category:"chicken",
+mode:"lazy",
+time:10,
+cost:4,
+difficulty:"Easy",
+ingredients:["chicken","bread"],
+mandatory:["Chicken","Wrap Bread"],
+basics:["Salt","Pepper","Sauce"],
+steps:[
+"Cook chicken.",
+"Warm bread.",
+"Wrap and serve."
+]
+},
+
+{
+name:"Chicken Rice Bowl",
+category:"chicken",
+mode:"normal",
+time:25,
+cost:8,
+difficulty:"Medium",
+ingredients:["chicken","rice","onion"],
+mandatory:["Chicken","Rice","Onion"],
+basics:["Salt","Oil","Paprika"],
+steps:[
+"Cook chicken.",
+"Prepare rice.",
+"Mix ingredients.",
+"Serve hot."
+]
+},
+
+{
+name:"Butter Chicken Deluxe",
+category:"chicken",
+mode:"effort",
+time:50,
+cost:20,
+difficulty:"Expert",
+ingredients:["chicken","cream","butter"],
+mandatory:["Chicken","Cream","Butter"],
+basics:["Masala","Salt","Oil"],
+steps:[
+"Marinate chicken.",
+"Cook gravy.",
+"Slow cook chicken.",
+"Add cream.",
+"Serve luxury dish."
+]
+},
+
+/* MILK */
+
+{
+name:"Milk Oats Bowl",
+category:"milk",
+mode:"lazy",
+time:5,
+cost:2,
+difficulty:"Easy",
+ingredients:["milk","oats"],
+mandatory:["Milk","Oats"],
+basics:["Honey","Cinnamon"],
+steps:[
+"Heat milk.",
+"Add oats.",
+"Cook and serve."
+]
+},
+
+{
+name:"Creamy Milk Pasta",
+category:"milk",
+mode:"normal",
+time:20,
+cost:7,
+difficulty:"Medium",
+ingredients:["milk","pasta","cheese"],
+mandatory:["Milk","Pasta","Cheese"],
+basics:["Salt","Pepper","Oil"],
+steps:[
+"Boil pasta.",
+"Prepare sauce.",
+"Mix together.",
+"Serve creamy pasta."
+]
+},
+
+{
+name:"White Sauce Lasagna",
+category:"milk",
+mode:"effort",
+time:55,
+cost:18,
+difficulty:"Advanced",
+ingredients:["milk","cheese","pasta"],
+mandatory:["Milk","Cheese","Lasagna Sheets"],
+basics:["Italian Herbs","Salt"],
+steps:[
+"Prepare sauce.",
+"Layer lasagna.",
+"Bake slowly.",
+"Serve premium dish."
+]
+},
+
+/* SALAD */
+
+{
+name:"Simple Salad Bowl",
+category:"salad bowl",
+mode:"lazy",
+time:6,
+cost:3,
+difficulty:"Easy",
+ingredients:["lettuce","tomato"],
+mandatory:["Lettuce","Tomato"],
+basics:["Salt","Olive Oil"],
+steps:[
+"Cut vegetables.",
+"Mix bowl.",
+"Serve fresh."
+]
+},
+
+{
+name:"Protein Salad Bowl",
+category:"salad bowl",
+mode:"normal",
+time:18,
+cost:7,
+difficulty:"Medium",
+ingredients:["lettuce","chicken","tomato"],
+mandatory:["Chicken","Lettuce","Tomato"],
+basics:["Salt","Pepper","Olive Oil"],
+steps:[
+"Cook chicken.",
+"Prepare vegetables.",
+"Mix and serve."
+]
+},
+
+{
+name:"Luxury Caesar Salad",
+category:"salad bowl",
+mode:"effort",
+time:35,
+cost:16,
+difficulty:"Advanced",
+ingredients:["lettuce","cheese","bread"],
+mandatory:["Lettuce","Parmesan","Bread"],
+basics:["Olive Oil","Sauce","Pepper"],
+steps:[
+"Prepare dressing.",
+"Cook croutons.",
+"Mix ingredients.",
+"Serve professionally."
+]
+},
+
+/* PORK */
+
+{
+name:"Pork Sandwich",
+category:"pork",
+mode:"lazy",
+time:8,
+cost:4,
+difficulty:"Easy",
+ingredients:["pork","bread"],
+mandatory:["Pork","Bread"],
+basics:["Salt","Sauce"],
+steps:[
+"Cook pork.",
+"Toast bread.",
+"Assemble sandwich."
+]
+},
+
+{
+name:"Pork Rice Plate",
+category:"pork",
+mode:"normal",
+time:22,
+cost:9,
+difficulty:"Medium",
+ingredients:["pork","rice","onion"],
+mandatory:["Pork","Rice","Onion"],
+basics:["Salt","Pepper","Oil"],
+steps:[
+"Cook pork.",
+"Prepare rice.",
+"Mix together.",
+"Serve hot."
+]
+},
+
+{
+name:"BBQ Pork Ribs",
+category:"pork",
+mode:"effort",
+time:70,
+cost:24,
+difficulty:"Expert",
+ingredients:["pork","sauce"],
+mandatory:["Pork Ribs","BBQ Sauce"],
+basics:["Salt","Pepper","Spices"],
+steps:[
+"Marinate ribs.",
+"Slow cook ribs.",
+"Apply BBQ sauce.",
+"Grill carefully.",
+"Serve premium meal."
+]
+}
+
+];
+
+let selectedMode = "lazy";
+
+let speech = null;
+let isPaused = false;
+
+document.querySelectorAll(".mode").forEach(btn=>{
+
+btn.addEventListener("click",()=>{
+
+document.querySelectorAll(".mode")
+.forEach(b=>b.classList.remove("active"));
+
+btn.classList.add("active");
+
+selectedMode = btn.dataset.mode;
+
+});
+
+});
+
+function openModal(){
+
+document
+.getElementById("resultsModal")
+.classList
+.remove("hidden");
+
+}
+
+function closeModal(){
+
+document
+.getElementById("resultsModal")
+.classList
+.add("hidden");
+
+window.speechSynthesis.cancel();
+
+}
+
+function playInstructions(recipeName){
+
+const recipe =
+recipes.find(r => r.name === recipeName);
+
+const text =
+`Cooking instructions for ${recipe.name}. `
++
+recipe.steps.join(". ");
+
+speech =
+new SpeechSynthesisUtterance(text);
+
+window.speechSynthesis.cancel();
+
+window.speechSynthesis.speak(speech);
+
+}
+
+function pauseInstructions(){
+
+if(window.speechSynthesis.speaking && !isPaused){
+
+window.speechSynthesis.pause();
+
+isPaused = true;
+
+}
+else if(isPaused){
+
+window.speechSynthesis.resume();
+
+isPaused = false;
+
+}
+
+}
+
+function stopInstructions(){
+
+window.speechSynthesis.cancel();
+
+isPaused = false;
+
+}
+
+function generateRecipes(){
+
+const input =
+document.getElementById("ingredients")
+.value
+.toLowerCase()
+.trim();
+
+const results =
+document.getElementById("results");
+
+if(!input){
+
+results.innerHTML =
+'<div class="empty">Please enter ingredient.</div>';
+
+openModal();
+
+return;
+
+}
+
+let filtered = recipes.filter(recipe=>{
+
+const ingredientMatch =
+recipe.category.includes(input);
+
+if(selectedMode === "lazy"){
+
+return ingredientMatch &&
+(recipe.mode === "lazy");
+
+}
+
+if(selectedMode === "normal"){
+
+return ingredientMatch &&
+(recipe.mode === "lazy" ||
+recipe.mode === "normal");
+
+}
+
+if(selectedMode === "effort"){
+
+return ingredientMatch;
+
+}
+
+});
+
+openModal();
+
+if(filtered.length===0){
+
+results.innerHTML =
+'<div class="empty">No recipe matches found.</div>';
+
+return;
+
+}
+
+results.innerHTML = "";
+
+filtered.forEach(recipe=>{
+
+results.innerHTML += `
+
+<div class="recipe-card">
+
+<div class="recipe-title">
+<h3>${recipe.name}</h3>
+</div>
+
+<div class="badges">
+
+<span class="badge">
+⏱ ${recipe.time} mins
+</span>
+
+<span class="badge">
+💸 €${recipe.cost}
+</span>
+
+<span class="badge">
+📈 ${recipe.difficulty}
+</span>
+
+<span class="badge">
+🎯 ${recipe.mode}
+</span>
+
+</div>
+
+<div class="ingredients">
+
+${recipe.ingredients.map(i=>
+`<span class="ingredient">${i}</span>`
+).join("")}
+
+</div>
+
+<ol class="steps">
+
+${recipe.steps.map(s=>
+`<li>${s}</li>`
+).join("")}
+
+</ol>
+
+<div class="voice-controls">
+
+<button
+class="voice-btn play-btn"
+onclick="playInstructions('${recipe.name}')"
+>
+▶ Play
+</button>
+
+<button
+class="voice-btn pause-btn"
+onclick="pauseInstructions()"
+>
+⏸ Pause
+</button>
+
+<button
+class="voice-btn stop-btn"
+onclick="stopInstructions()"
+>
+⏹ Stop
+</button>
+
+</div>
+
+<div class="grocery-grid">
+
+<div class="grocery-box">
+
+<h4>
+🛒 Mandatory Ingredients
+</h4>
+
+<ul>
+
+${recipe.mandatory.map(i=>
+`<li>${i}</li>`
+).join("")}
+
+</ul>
+
+</div>
+
+<div class="grocery-box">
+
+<h4>
+🌶 Kitchen Basics & Masalas
+</h4>
+
+<ul>
+
+${recipe.basics.map(i=>
+`<li>${i}</li>`
+).join("")}
+
+</ul>
+
+</div>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
